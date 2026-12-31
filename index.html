@@ -1,449 +1,285 @@
-<!DOCTYPE html>  <html lang="pt-BR">  
-<head>  
-<meta charset="UTF-8">  
-<meta name="viewport" content="width=device-width, initial-scale=1.0">  
-<meta name="theme-color" content="#160b2b">  
-<title>Feliz Ano Novo 2027! ✨</title>  
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  
-<style>  
-*{box-sizing:border-box}  
-body{margin:0;min-height:100vh;font-family:Arial,sans-serif;color:#fff;text-align:center;background:linear-gradient(145deg,#100522,#281044,#090319);overflow-x:hidden}  
-header{padding:35px 15px 15px;position:relative;z-index:2}  
-h1{color:#ffdc82;font-size:clamp(34px,8vw,56px);margin:10px 0;text-shadow:0 0 18px #ffb52e}  
-.subtitle{color:#e4d5ff;font-size:17px;line-height:1.5}  
-.container{width:92%;max-width:650px;margin:20px auto;position:relative;z-index:2}  
-.countdown{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:28px 0}  
-.time{background:#ffffff16;border:1px solid #d9b45c;border-radius:14px;padding:15px 12px;min-width:75px}  
-.time strong{display:block;font-size:30px;color:#ffdc82}  
-.time span{font-size:12px;color:#ddd}  
-.card{background:#ffffff12;border:1px solid #ffffff25;border-radius:18px;padding:22px;margin:25px 0;text-align:left}  
-.card h2{color:#ffdc82;text-align:center;margin-top:0}  
-input,textarea{width:100%;padding:14px;margin:8px 0;border:0;border-radius:10px;font-size:16px;font-family:Arial,sans-serif;background:#fff;color:#222}  
-textarea{min-height:110px;resize:vertical}  
-button{width:100%;padding:15px;border:0;border-radius:10px;background:linear-gradient(90deg,#e8b94e,#ffdf91);color:#29163e;font-size:17px;font-weight:bold;cursor:pointer}  
-button:disabled{opacity:.6;cursor:wait}  
-.wish{background:#ffffff12;border-left:4px solid #e8bd60;padding:14px;border-radius:9px;margin:12px 0;overflow-wrap:anywhere}  
-.wish strong{color:#ffdc82;display:block;margin-bottom:7px}  
-.wish p{margin:0;line-height:1.5;white-space:pre-wrap}  
-.wish small{display:block;color:#c6b6dc;margin-top:8px}  
-#status{text-align:center;font-size:14px;margin-top:12px;color:#e8d8ff;min-height:20px}  
-.vip-button{display:block;width:100%;padding:16px;margin:20px auto;border-radius:14px;background:linear-gradient(90deg,#13b95c,#087d3c);color:white;font-size:17px;font-weight:bold;text-decoration:none;text-align:center;box-shadow:0 0 18px #13b95c55}  
-.vip-popup{display:none;position:fixed;bottom:18px;left:5%;width:90%;max-width:430px;background:#25133b;color:white;padding:22px;border:1px solid #e8bd60;border-radius:18px;box-shadow:0 5px 30px #0009;z-index:1000;text-align:center}  
-.vip-popup h2{color:#ffd875;margin-top:0}  
-.vip-popup p{line-height:1.5}  
-.vip-close{background:transparent;color:#ddd;border:1px solid #777;margin-top:8px;padding:10px;font-size:14px}  
-footer{padding:25px 10px;color:#c6b6dc;font-size:13px;position:relative;z-index:2}  
-#fireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}  
-</style>  
-</head>  
-<body>  
-<canvas id="fireworks"></canvas>  <header>  
-  <h1>✨ Feliz Ano Novo! ✨</h1>  
-  <div class="subtitle">Que o novo ano traga paz, amor, saúde e realizações!</div>  
-</header>  <main class="container">  
-  <h2 id="countdownTitle" style="color:#ffdc82">Contagem regressiva para 2027</h2>  
-  <div class="countdown">  
-    <div class="time"><strong id="days">00</strong><span>Dias</span></div>  
-    <div class="time"><strong id="hours">00</strong><span>Horas</span></div>  
-    <div class="time"><strong id="minutes">00</strong><span>Minutos</span></div>  
-    <div class="time"><strong id="seconds">00</strong><span>Segundos</span></div>  
-  </div>    <section class="card">  
-    <h2>💜 O que você deseja para 2027?</h2>  
-    <p style="text-align:center">Deixe seu sonho, sua meta ou seu desejo. A caixinha ficará aberta durante todo o ano de 2027. ❤️</p>  
-    <form id="wishForm">  
-      <input id="name" type="text" maxlength="40" placeholder="Seu nome (opcional)">  
-      <textarea id="message" maxlength="500" placeholder="O que você deseja conquistar em 2027? Escreva aqui..." required></textarea>  
-      <button id="submitButton" type="submit">✨ Publicar minha mensagem</button>  
-    </form>  
-    <div id="status" aria-live="polite"></div>  
-  </section>    <section class="card" id="publicWishesSection">  
-    <h2>🌟 Desejos compartilhados</h2>  
-    <div id="wishesList"><p style="text-align:center">Carregando mensagens...</p></div>  
-  </section>    <section class="card" id="historySection" style="display:none;text-align:center">  
-    <h2>⏳ Túnel do Tempo — Retrospectiva de 2027</h2>  
-    <p id="historyIntro">Cada mensagem guarda um sonho, uma lembrança e um pedacinho de 2027.</p>  
-    <div id="historyCounter" style="color:#e4d5ff;margin:16px 0">Preparando as lembranças...</div>  
-    <div id="historyStage" class="wish" style="min-height:170px;display:flex;flex-direction:column;justify-content:center;text-align:left">  
-      <strong id="historyName">💜</strong>  
-      <p id="historyMessage">Carregando o histórico...</p>  
-      <small id="historyDate"></small>  
-    </div>  
-    <div style="display:flex;gap:10px;margin-top:14px">  
-      <button id="historyPrev" type="button" style="flex:1">← Anterior</button>  
-      <button id="historyNext" type="button" style="flex:1">Próxima →</button>  
-    </div>  
-    <button id="historyReplay" type="button" style="margin-top:10px">↻ Rever retrospectiva</button>  
-    <p style="font-size:13px;color:#c6b6dc;margin-bottom:0">Obrigado por fazer parte dessa história! ❤️</p>  
-  </section>    <section class="card" style="text-align:center">  
-    <h2>🔥 Quer pagar mais barato?</h2>  
-    <p>Entre agora no nosso <strong>Grupo VIP de Promoções</strong> e receba cupons secretos e ofertas relâmpago direto no seu celular antes que acabem!</p>  
-    <a class="vip-button" href="https://chat.whatsapp.com/KR2kqJngcX7DBsmALATtMd?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer">👉 Quero entrar no grupo gratuito</a>  
-  </section>  
-</main>  <div id="vipPopup" class="vip-popup" role="dialog" aria-label="Convite para o grupo de promoções">  
-  <h2>🔥 Quer pagar mais barato?</h2>  
-  <p>Entre agora no nosso <strong>Grupo VIP de Promoções</strong> e receba cupons secretos e ofertas relâmpago direto no seu celular antes que acabem!</p>  
-  <a class="vip-button" href="https://chat.whatsapp.com/KR2kqJngcX7DBsmALATtMd?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer">👉 Quero entrar no grupo gratuito</a>  
-  <button class="vip-close" type="button" onclick="fecharVip()">Agora não</button>  
-</div>  <footer>Feito com ❤️ para celebrar um novo começo!<br>Que 2027 seja incrível!</footer>  <script>  
-// CONEXÃO COM O SUPABASE  
-const SUPABASE_URL = "https://snykdzjrvgiqrvxqmpeq.supabase.co";  
-const SUPABASE_KEY = "sb_publishable_xRwswqM_uX1zzqq6sKOVOA_nPK67u4_";  
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);  
-  
-// DATAS OFICIAIS — horário de Brasília (Rio Verde/GO).  
-// A caixinha recebe desejos durante todo o ano de 2027.  
-// Na virada para 2028, os fogos vão de 00:00 a 00:05; depois começa a retrospectiva.  
-const NEW_YEAR_2027 = new Date("2027-01-01T00:00:00-03:00");  
-const NEW_YEAR_2028 = new Date("2028-01-01T00:00:00-03:00");  
-const FIREWORKS_END_2027 = new Date("2027-01-01T00:05:00-03:00");  
-const FIREWORKS_END_2028 = new Date("2028-01-01T00:05:00-03:00");  
-const HISTORY_START = FIREWORKS_END_2028;  
-  
-function updateCountdown(){  
-  const now = new Date();  
-  const targetYear = now < NEW_YEAR_2027 ? 2027 : 2028;  
-  const target = new Date(targetYear === 2027 ? NEW_YEAR_2027 : NEW_YEAR_2028);  
-  const diff = Math.max(0, target.getTime() - now.getTime());  
-  document.getElementById("countdownTitle").textContent =  
-    now >= HISTORY_START ? "✨ Nossa retrospectiva de 2027" : "Contagem regressiva para " + targetYear;  
-  document.getElementById("days").textContent = Math.floor(diff / 86400000);  
-  document.getElementById("hours").textContent = String(Math.floor(diff % 86400000 / 3600000)).padStart(2, "0");  
-  document.getElementById("minutes").textContent = String(Math.floor(diff % 3600000 / 60000)).padStart(2, "0");  
-  document.getElementById("seconds").textContent = String(Math.floor(diff % 60000 / 1000)).padStart(2, "0");  
-}  
-updateCountdown();  
-setInterval(updateCountdown, 1000);  
-  
-// PUBLICAR MENSAGENS NA TABELA wishes (coluna mensage)  
-const form = document.getElementById("wishForm");  
-const statusBox = document.getElementById("status");  
-const submitButton = document.getElementById("submitButton");  
-  
-form.addEventListener("submit", async function(event){  
-  event.preventDefault();  
-  const name = document.getElementById("name").value.trim();  
-  const mensage = document.getElementById("message").value.trim();  
-  if (Date.now() >= NEW_YEAR_2028.getTime()) {  
-    statusBox.textContent = "As publicações de 2027 foram encerradas. Obrigado por participar! ❤️";  
-    return;  
-  }  
-  if (!mensage) { statusBox.textContent = "Escreva uma mensagem primeiro!"; return; }  
-  submitButton.disabled = true;  
-  submitButton.textContent = "Publicando...";  
-  statusBox.textContent = "";  
-  try {  
-    const {error} = await db.from("wishes").insert([{name: name || null, mensage: mensage}]);  
-    if (error) throw error;  
-    statusBox.textContent = "❤️ Sua mensagem foi publicada!";  
-    form.reset();  
-    await loadWishes();  
-  } catch(error) {  
-    console.error("Erro ao publicar:", error);  
-    statusBox.textContent = "Não foi possível publicar. Verifique sua conexão e tente novamente.";  
-  } finally {  
-    submitButton.disabled = false;  
-    submitButton.textContent = "✨ Publicar minha mensagem";  
-  }  
-});  
-  
-// CARREGAR AS MENSAGENS DE TODOS OS VISITANTES  
-async function loadWishes(){  
-  const list = document.getElementById("wishesList");  
-  try {  
-    const {data, error} = await db.from("wishes")  
-      .select("id,created_at,name,mensage")  
-      .order("created_at", {ascending: false})  
-      .limit(100);  
-    if (error) throw error;  
-    list.replaceChildren();  
-    if (!data || data.length === 0) {  
-      const empty = document.createElement("p");  
-      empty.textContent = "Seja a primeira pessoa a deixar uma inspiração! 💜";  
-      empty.style.textAlign = "center";  
-      list.appendChild(empty);  
-      return;  
-    }  
-    data.forEach(item => {  
-      const card = document.createElement("div");  
-      card.className = "wish";  
-      const author = document.createElement("strong");  
-      author.textContent = "💜 " + (item.name || "Anônimo");  
-      const message = document.createElement("p");  
-      message.textContent = item.mensage || "";  
-      const date = document.createElement("small");  
-      date.textContent = item.created_at ? new Date(item.created_at).toLocaleString("pt-BR") : "";  
-      card.append(author, message, date);  
-      list.appendChild(card);  
-    });  
-  } catch(error) {  
-    console.error("Erro ao carregar mensagens:", error);  
-    list.textContent = "Não foi possível carregar as mensagens. Atualize a página.";  
-  }  
-}  
-loadWishes();  
-setInterval(loadWishes, 10000);  
-  
-// CONVITE DO GRUPO VIP: primeiro aviso em 30 segundos,  
-// depois a cada 3 minutos. Fechar esconde apenas o aviso atual.  
-const vipPopup = document.getElementById("vipPopup");  
-function mostrarVip(){ vipPopup.style.display = "block"; }  
-function fecharVip(){ vipPopup.style.display = "none"; }  
-setTimeout(mostrarVip, 30000);  
-setInterval(mostrarVip, 180000);  
-  
-// FOGOS NAS DUAS VIRADAS: 2027 e 2028, sempre por cinco minutos.  
-const canvas = document.getElementById("fireworks");  
-const ctx = canvas.getContext("2d");  
-let particles = [];  
-let fireworksInterval = null;  
-let fireworksStopTimeout = null;  
-let fireworksRunning = false;  
-let fireworksEventYear = null;  
-let historyStarted = false;  
-let historyItems = [];  
-let historyIndex = 0;  
-let historyTimer = null;  
-  
-function resizeCanvas(){  
-  const ratio = window.devicePixelRatio || 1;  
-  canvas.width = window.innerWidth * ratio;  
-  canvas.height = window.innerHeight * ratio;  
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);  
-}  
-window.addEventListener("resize", resizeCanvas);  
-resizeCanvas();  
-  
-function launchFirework(){  
-  if (!fireworksRunning) return;  
-  const x = Math.random() * window.innerWidth;  
-  const y = Math.random() * window.innerHeight * .65;  
-  const colors = ["#ffdc82", "#ff69b4", "#9b7bff", "#ffffff", "#5dffca"];  
-  for (let i = 0; i < 55; i++){  
-    const angle = Math.random() * Math.PI * 2;  
-    const speed = Math.random() * 4 + 1;  
-    particles.push({  
-      x, y,  
-      vx: Math.cos(angle) * speed,  
-      vy: Math.sin(angle) * speed,  
-      life: 90,  
-      color: colors[Math.floor(Math.random() * colors.length)]  
-    });  
-  }  
-}  
-  
-function animateFireworks(){  
-  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);  
-  particles = particles.filter(p => p.life > 0);  
-  particles.forEach(p => {  
-    p.x += p.vx;  
-    p.y += p.vy;  
-    p.vy += .025;  
-    p.life--;  
-    ctx.globalAlpha = Math.max(0, p.life / 90);  
-    ctx.fillStyle = p.color;  
-    ctx.beginPath();  
-    ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);  
-    ctx.fill();  
-  });  
-  ctx.globalAlpha = 1;  
-  requestAnimationFrame(animateFireworks);  
-}  
-  
-function startFireworks(year){  
-  if (fireworksRunning) return;  
-  const endDate = year === 2027 ? FIREWORKS_END_2027 : FIREWORKS_END_2028;  
-  const remaining = endDate.getTime() - Date.now();  
-  if (remaining <= 0) return;  
-  
-  fireworksRunning = true;  
-  fireworksEventYear = year;  
-  for (let i = 0; i < 5; i++) {  
-    setTimeout(() => {  
-      if (fireworksRunning) launchFirework();  
-    }, i * 500);  
-  }  
-  fireworksInterval = setInterval(launchFirework, 1800);  
-  fireworksStopTimeout = setTimeout(stopFireworks, remaining);  
-}  
-  
-function stopFireworks(){  
-  if (fireworksInterval) clearInterval(fireworksInterval);  
-  if (fireworksStopTimeout) clearTimeout(fireworksStopTimeout);  
-  fireworksInterval = null;  
-  fireworksStopTimeout = null;  
-  fireworksRunning = false;  
-  particles = [];  
-  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);  
-  
-  if (fireworksEventYear === 2028) {  
-    beginHistory();  
-  } else {  
-    updateCountdown();  
-  }  
-  fireworksEventYear = null;  
-}  
-  
-animateFireworks();  
-  
-// Busca TODO o histórico de 2027 em páginas, sem ficar limitado às 100 mensagens do mural.  
-// Estes limites UTC correspondem ao ano de 2027 em Brasília (UTC-3).  
-async function fetchAll2027Wishes(){  
-  const startUtc = "2027-01-01T03:00:00.000Z";  
-  const endUtc = "2028-01-01T03:00:00.000Z";  
-  const pageSize = 1000;  
-  let offset = 0;  
-  const all = [];  
-  
-  while (true) {  
-    const {data, error} = await db.from("wishes")  
-      .select("id,created_at,name,mensage")  
-      .gte("created_at", startUtc)  
-      .lt("created_at", endUtc)  
-      .order("created_at", {ascending: true})  
-      .range(offset, offset + pageSize - 1);  
-    if (error) throw error;  
-    if (data && data.length) all.push(...data);  
-    if (!data || data.length < pageSize) break;  
-    offset += pageSize;  
-  }  
-  return all;  
-}  
-  
-function renderHistoryItem(){  
-  const total = historyItems.length;  
-  const nameEl = document.getElementById("historyName");  
-  const messageEl = document.getElementById("historyMessage");  
-  const dateEl = document.getElementById("historyDate");  
-  const counterEl = document.getElementById("historyCounter");  
-  
-  if (!total) {  
-    counterEl.textContent = "Ainda não encontramos mensagens publicadas em 2027.";  
-    nameEl.textContent = "💜 Uma página em branco";  
-    messageEl.textContent = "Obrigado por visitar o nosso Túnel do Tempo. Que seus sonhos continuem vivos!";  
-    dateEl.textContent = "";  
-    return;  
-  }  
-  
-  const item = historyItems[historyIndex];  
-  counterEl.textContent = `Lembrança ${historyIndex + 1} de ${total}`;  
-  nameEl.textContent = "💜 " + (item.name || "Anônimo");  
-  messageEl.textContent = item.mensage || "";  
-  dateEl.textContent = item.created_at  
-    ? new Date(item.created_at).toLocaleString("pt-BR")  
-    : "";  
-}  
-  
-function showHistoryControls(){  
-  const total = historyItems.length;  
-  document.getElementById("historyPrev").disabled = total < 2 || historyIndex === 0;  
-  document.getElementById("historyNext").disabled = total < 2 || historyIndex >= total - 1;  
-}  
-  
-function stopHistoryPlayback(){  
-  if (historyTimer) clearInterval(historyTimer);  
-  historyTimer = null;  
-}  
-  
-function startHistoryPlayback(){  
-  stopHistoryPlayback();  
-  historyIndex = 0;  
-  renderHistoryItem();  
-  showHistoryControls();  
-  if (historyItems.length > 1) {  
-    historyTimer = setInterval(() => {  
-      if (historyIndex < historyItems.length - 1) {  
-        historyIndex++;  
-        renderHistoryItem();  
-        showHistoryControls();  
-      } else {  
-        stopHistoryPlayback();  
-      }  
-    }, 7000);  
-  }  
-}  
-  
-async function beginHistory(){  
-  if (historyStarted) return;  
-  historyStarted = true;  
-  stopHistoryPlayback();  
-  document.getElementById("countdownTitle").textContent = "✨ Nossa retrospectiva de 2027";  
-  document.getElementById("publicWishesSection").style.display = "none";  
-  document.getElementById("historySection").style.display = "block";  
-  document.getElementById("historyIntro").textContent =  
-    "Durante 2027, cada pessoa deixou aqui um desejo. Agora vamos reviver essas mensagens, uma por uma. ❤️";  
-  document.getElementById("historyCounter").textContent = "Buscando todas as mensagens de 2027...";  
-  document.getElementById("historyName").textContent = "💜";  
-  document.getElementById("historyMessage").textContent = "Carregando as lembranças...";  
-  document.getElementById("historyDate").textContent = "";  
-  
-  document.getElementById("wishForm").querySelectorAll("input, textarea, button").forEach(el => {  
-    el.disabled = true;  
-  });  
-  document.getElementById("status").textContent = "A retrospectiva começou. Obrigado por fazer parte de 2027!";  
-  
-  try {  
-    historyItems = await fetchAll2027Wishes();  
-    startHistoryPlayback();  
-  } catch (error) {  
-    console.error("Erro ao carregar o histórico completo:", error);  
-    document.getElementById("historyCounter").textContent =  
-      "Não foi possível carregar o histórico agora. Toque em “Rever retrospectiva” para tentar novamente.";  
-    document.getElementById("historyReplay").textContent = "↻ Tentar carregar novamente";  
-  }  
-}  
-  
-document.getElementById("historyPrev").addEventListener("click", () => {  
-  stopHistoryPlayback();  
-  historyIndex = Math.max(0, historyIndex - 1);  
-  renderHistoryItem();  
-  showHistoryControls();  
-});  
-document.getElementById("historyNext").addEventListener("click", () => {  
-  stopHistoryPlayback();  
-  historyIndex = Math.min(historyItems.length - 1, historyIndex + 1);  
-  renderHistoryItem();  
-  showHistoryControls();  
-});  
-document.getElementById("historyReplay").addEventListener("click", () => {  
-  if (!historyItems.length) {  
-    historyStarted = false;  
-    beginHistory();  
-  } else {  
-    startHistoryPlayback();  
-  }  
-});  
-  
-function closeWishForm(){  
-  document.getElementById("wishForm").querySelectorAll("input, textarea, button").forEach(el => {  
-    el.disabled = true;  
-  });  
-  document.getElementById("status").textContent =  
-    "As publicações de 2027 foram encerradas. Obrigado por participar! ❤️";  
-}  
-  
-function checkTimeline(){  
-  const now = new Date();  
-  
-  if (now >= NEW_YEAR_2028) closeWishForm();  
-  
-  if (now >= HISTORY_START) {  
-    if (fireworksRunning && fireworksEventYear === 2028) stopFireworks();  
-    else beginHistory();  
-    return;  
-  }  
-  
-  if (now >= NEW_YEAR_2028 && now < FIREWORKS_END_2028) {  
-    if (!fireworksRunning) startFireworks(2028);  
-    return;  
-  }  
-  
-  if (now >= NEW_YEAR_2027 && now < FIREWORKS_END_2027) {  
-    if (!fireworksRunning) startFireworks(2027);  
-  }  
-}  
-  
-checkTimeline();  
-setInterval(checkTimeline, 1000);  
-  
-</script>  </body>  
-</html>  
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2b070c">
+<title>Feliz Ano Novo! ✨</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --bg-1:#1b0408;--bg-2:#4a0b16;--bg-3:#0d0205;
+  --surface:#ffffff14;--border:#ff9a7655;--gold:#ffd27d;--ink:#fff;--muted:#ffd6cc;
+  --cta-1:#c81e2b;--cta-2:#ff4d4d;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,sans-serif;color:var(--ink);text-align:center;background:linear-gradient(145deg,var(--bg-1),var(--bg-2),var(--bg-3));overflow-x:hidden}
+header{padding:35px 15px 15px;position:relative;z-index:2}
+h1{color:var(--gold);font-size:clamp(34px,8vw,56px);margin:10px 0;text-shadow:0 0 18px #ff3b3088}
+.subtitle{color:var(--muted);font-size:17px;line-height:1.5}
+.container{width:92%;max-width:650px;margin:20px auto;position:relative;z-index:2}
+.countdown{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:28px 0}
+.time{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:15px 12px;min-width:75px}
+.time strong{display:block;font-size:30px;color:var(--gold)}
+.time span{font-size:12px;color:#f5d7d2}
+.card{background:var(--surface);border:1px solid #ffffff26;border-radius:18px;padding:22px;margin:25px 0;text-align:left}
+.card h2{color:var(--gold);text-align:center;margin-top:0}
+input,textarea{width:100%;padding:14px;margin:8px 0;border:0;border-radius:10px;font-size:16px;font-family:Arial,sans-serif;background:#fff;color:#222}
+textarea{min-height:110px;resize:vertical}
+button{width:100%;padding:15px;border:0;border-radius:10px;background:linear-gradient(90deg,#d93829,#ffae42);color:#220608;font-size:17px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.rating-box{display:flex;justify-content:center;gap:8px;margin:8px 0 4px}
+.star-btn{width:auto;padding:4px 8px;background:transparent;color:#9d6b6b;font-size:28px;line-height:1}
+.star-btn.active,.star-btn:hover{color:var(--gold)}
+.rating-summary{text-align:center;color:var(--muted);font-size:14px;margin:-4px 0 14px}
+.wish{background:#ffffff14;border-left:4px solid #ff5a4f;padding:14px;border-radius:9px;margin:12px 0;overflow-wrap:anywhere;animation:dropIn .45s ease both}
+.wish strong{color:var(--gold);display:block;margin-bottom:5px}
+.wish-rating{color:var(--gold);font-size:14px;margin-bottom:6px;letter-spacing:1px}
+.wish p{margin:0;line-height:1.5;white-space:pre-wrap}
+.wish small{display:block;color:#e3b8b2;margin-top:8px}
+.slide-next{animation:slideFromRight .4s ease both}
+.slide-prev{animation:slideFromLeft .4s ease both}
+@keyframes dropIn{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideFromRight{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideFromLeft{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.wish,.slide-next,.slide-prev{animation:none}}
+#status{text-align:center;font-size:14px;margin-top:12px;color:var(--muted);min-height:20px}
+.vip-button{display:block;width:100%;padding:16px;margin:20px auto;border-radius:14px;background:linear-gradient(90deg,var(--cta-1),var(--cta-2));color:#fff;font-size:17px;font-weight:bold;text-decoration:none;text-align:center;box-shadow:0 0 18px #ff3b3055}
+.vip-popup{display:none;position:fixed;bottom:18px;left:5%;width:90%;max-width:430px;background:#32070e;color:#fff;padding:22px;border:1px solid var(--gold);border-radius:18px;box-shadow:0 5px 30px #000a;z-index:1000;text-align:center}
+.vip-popup h2{color:var(--gold);margin-top:0}
+.vip-close{background:transparent;color:#f3d6d2;border:1px solid #9e6b6b;margin-top:8px;padding:10px;font-size:14px}
+footer{padding:25px 10px;color:#e3b8b2;font-size:13px;position:relative;z-index:2}
+#fireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+</style>
+</head>
+<body>
+<canvas id="fireworks"></canvas>
+<header>
+  <h1 id="mainTitle">✨ Feliz Ano Novo! ✨</h1>
+  <div class="subtitle">Que o novo ano traga paz, amor, saúde e realizações!</div>
+</header>
+<main class="container">
+  <h2 id="countdownTitle" style="color:var(--gold)">Contagem regressiva</h2>
+  <div class="countdown">
+    <div class="time"><strong id="days">00</strong><span>Dias</span></div>
+    <div class="time"><strong id="hours">00</strong><span>Horas</span></div>
+    <div class="time"><strong id="minutes">00</strong><span>Minutos</span></div>
+    <div class="time"><strong id="seconds">00</strong><span>Segundos</span></div>
+  </div>
+  <section class="card">
+    <h2 id="formTitle">❤️ O que você deseja?</h2>
+    <form id="wishForm">
+      <input id="name" type="text" maxlength="40" placeholder="Seu nome (opcional)">
+      <textarea id="message" maxlength="500" placeholder="Escreva seu desejo aqui..." required></textarea>
+      <div class="rating-box" role="radiogroup" aria-label="Avaliação opcional de 1 a 5 estrelas">
+        <button type="button" class="star-btn" data-value="1" aria-label="1 estrela">★</button>
+        <button type="button" class="star-btn" data-value="2" aria-label="2 estrelas">★</button>
+        <button type="button" class="star-btn" data-value="3" aria-label="3 estrelas">★</button>
+        <button type="button" class="star-btn" data-value="4" aria-label="4 estrelas">★</button>
+        <button type="button" class="star-btn" data-value="5" aria-label="5 estrelas">★</button>
+      </div>
+      <button id="submitButton" type="submit">✨ Publicar minha mensagem</button>
+    </form>
+    <div id="status" aria-live="polite"></div>
+  </section>
+  <section class="card" id="publicWishesSection">
+    <h2>🌟 Desejos compartilhados</h2>
+    <div id="ratingSummary" class="rating-summary"></div>
+    <div id="wishesList"></div>
+  </section>
+  <section class="card" id="historySection" style="display:none;text-align:center">
+    <h2 id="historyTitle">⏳ Túnel do Tempo</h2>
+    <div id="historyCounter" style="color:var(--muted);margin:16px 0"></div>
+    <div id="historyStage" class="wish" style="min-height:170px;display:flex;flex-direction:column;justify-content:center;text-align:left">
+      <div id="historyRating" class="wish-rating"></div>
+      <strong id="historyName">❤️</strong>
+      <p id="historyMessage"></p>
+      <small id="historyDate"></small>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button id="historyPrev" type="button" style="flex:1">← Anterior</button>
+      <button id="historyNext" type="button" style="flex:1">Próxima →</button>
+    </div>
+    <button id="historyReplay" type="button" style="margin-top:10px">↻ Rever retrospectiva</button>
+  </section>
+  <section class="card" style="text-align:center">
+    <h2>🔥 Quer pagar mais barato?</h2>
+    <p>Entre no nosso <strong>Grupo VIP de Promoções</strong> e receba cupons e ofertas relâmpago.</p>
+    <a class="vip-button" href="https://chat.whatsapp.com/KR2kqJngcX7DBsmALATtMd?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer">👉 Quero entrar no grupo gratuito</a>
+  </section>
+</main>
+<div id="vipPopup" class="vip-popup" role="dialog" aria-label="Convite para o grupo de promoções">
+  <h2>🔥 Quer pagar mais barato?</h2>
+  <p>Entre no nosso <strong>Grupo VIP de Promoções</strong> e receba cupons e ofertas relâmpago.</p>
+  <a class="vip-button" href="https://chat.whatsapp.com/KR2kqJngcX7DBsmALATtMd?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer">👉 Quero entrar no grupo gratuito</a>
+  <button class="vip-close" type="button" onclick="fecharVip()">Agora não</button>
+</div>
+<footer>Feito com ❤️ para celebrar um novo começo!</footer>
+<script>
+const OFFSET_MS = -3 * 60 * 60 * 1000;
+const FIVE_MIN_MS = 5 * 60 * 1000;
+const newYearUtc = y => new Date(Date.UTC(y, 0, 1, 3, 0, 0, 0));
+const getYearRangeUtc = y => ({ startUtc: newYearUtc(y).toISOString(), endUtc: newYearUtc(y + 1).toISOString() });
+const getCycleState = (now = new Date()) => {
+  const t = now.getTime(), y = new Date(t + OFFSET_MS).getUTCFullYear();
+  const ny = newYearUtc(y).getTime(), fwEnd = ny + FIVE_MIN_MS;
+  if (t >= ny && t < fwEnd) return { phase: "fireworks", eventYear: y, targetDate: new Date(fwEnd), targetYear: y + 1, historyYear: y - 1 };
+  if (t >= fwEnd) return { phase: "history", eventYear: y, targetDate: newYearUtc(y + 1), targetYear: y + 1, historyYear: y };
+  return { phase: "countdown", eventYear: y, targetDate: newYearUtc(y), targetYear: y, historyYear: y - 1 };
+};
+const formatStars = r => {
+  const n = Number(r);
+  if (!Number.isFinite(n) || n < 1) return "";
+  const c = Math.min(5, Math.round(n));
+  return "★".repeat(c) + "☆".repeat(5 - c);
+};
+
+const db = window.supabase.createClient(
+  "https://snykdzjrvgiqrvxqmpeq.supabase.co",
+  "sb_publishable_xRwswqM_uX1zzqq6sKOVOA_nPK67u4_"
+);
+
+let selectedRating = 0, vipDismissed = false, historyItems = [], historyIndex = 0, historyTimer = null, historyLoadedYear = null;
+let fireworksRunning = false, fireworksInterval = null, fireworksStopTimeout = null, fireworksYear = null, particles = [];
+
+document.querySelectorAll(".star-btn").forEach(btn => btn.addEventListener("click", () => {
+  const val = Number(btn.dataset.value);
+  selectedRating = selectedRating === val ? 0 : val;
+  document.querySelectorAll(".star-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.value) <= selectedRating));
+}));
+
+const vipPopup = document.getElementById("vipPopup");
+window.fecharVip = () => { vipDismissed = true; vipPopup.style.display = "none"; };
+setTimeout(() => { if (!vipDismissed) vipPopup.style.display = "block"; }, 30000);
+setInterval(() => { if (!vipDismissed) vipPopup.style.display = "block"; }, 180000);
+
+function tick() {
+  const now = new Date(), s = getCycleState(now);
+  document.title = `Feliz Ano Novo ${s.targetYear}! ✨`;
+  document.getElementById("mainTitle").textContent = `✨ Feliz Ano Novo ${s.targetYear}! ✨`;
+  document.getElementById("formTitle").textContent = `❤️ O que você deseja para ${s.targetYear}?`;
+  document.getElementById("historyTitle").textContent = `⏳ Túnel do Tempo — Retrospectiva de ${s.historyYear}`;
+  document.getElementById("countdownTitle").textContent = s.phase === "history"
+    ? `✨ Retrospectiva de ${s.historyYear} · Rumo a ${s.targetYear}`
+    : `Contagem regressiva para ${s.targetYear}`;
+
+  const diff = Math.max(0, s.targetDate.getTime() - now.getTime());
+  document.getElementById("days").textContent = Math.floor(diff / 86400000);
+  document.getElementById("hours").textContent = String(Math.floor(diff % 86400000 / 3600000)).padStart(2, "0");
+  document.getElementById("minutes").textContent = String(Math.floor(diff % 3600000 / 60000)).padStart(2, "0");
+  document.getElementById("seconds").textContent = String(Math.floor(diff % 60000 / 1000)).padStart(2, "0");
+
+  if (s.phase === "fireworks") startFireworks(s.eventYear, s.targetDate.getTime() - now.getTime());
+  else if (fireworksRunning && fireworksYear !== s.eventYear) stopFireworks();
+
+  const showHistory = s.phase === "history";
+  document.getElementById("historySection").style.display = showHistory ? "block" : "none";
+  document.getElementById("publicWishesSection").style.display = showHistory ? "none" : "block";
+  if (showHistory && historyLoadedYear !== s.historyYear) loadHistory(s.historyYear);
+}
+
+document.getElementById("wishForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = document.getElementById("name").value.trim(), mensage = document.getElementById("message").value.trim();
+  if (!mensage) return;
+  const btn = document.getElementById("submitButton"); btn.disabled = true;
+  try {
+    const { error } = await db.from("wishes").insert([{ name: name || null, mensage, rating: selectedRating || null }]);
+    if (error) throw error;
+    document.getElementById("status").textContent = "❤️ Sua mensagem foi publicada!";
+    e.target.reset(); selectedRating = 0;
+    document.querySelectorAll(".star-btn").forEach(b => b.classList.remove("active"));
+    await loadWishes();
+  } catch { document.getElementById("status").textContent = "Não foi possível publicar agora."; }
+  finally { btn.disabled = false; }
+});
+
+async function loadWishes() {
+  const list = document.getElementById("wishesList"), summary = document.getElementById("ratingSummary");
+  const { data, error } = await db.from("wishes").select("id,created_at,name,mensage,rating").order("created_at", { ascending: false }).limit(100);
+  if (error) return;
+  list.replaceChildren();
+  const rated = (data || []).filter(d => Number(d.rating) >= 1);
+  summary.textContent = rated.length ? `Média: ${(rated.reduce((a, d) => a + Number(d.rating), 0) / rated.length).toFixed(1)} ★ (${rated.length} avaliações)` : "";
+  (data || []).forEach((item, i) => {
+    const card = document.createElement("div"); card.className = "wish"; card.style.animationDelay = `${Math.min(i * 45, 450)}ms`;
+    const stars = formatStars(item.rating);
+    if (stars) { const r = document.createElement("div"); r.className = "wish-rating"; r.textContent = stars; card.appendChild(r); }
+    const author = document.createElement("strong"); author.textContent = "❤️ " + (item.name || "Anônimo");
+    const msg = document.createElement("p"); msg.textContent = item.mensage || "";
+    const dt = document.createElement("small"); dt.textContent = item.created_at ? new Date(item.created_at).toLocaleString("pt-BR") : "";
+    card.append(author, msg, dt); list.appendChild(card);
+  });
+}
+
+async function loadHistory(year) {
+  historyLoadedYear = year;
+  const { startUtc, endUtc } = getYearRangeUtc(year);
+  const all = []; let offset = 0;
+  while (true) {
+    const { data, error } = await db.from("wishes").select("id,created_at,name,mensage,rating").gte("created_at", startUtc).lt("created_at", endUtc).order("created_at", { ascending: true }).range(offset, offset + 999);
+    if (error) break;
+    if (data?.length) all.push(...data);
+    if (!data || data.length < 1000) break;
+    offset += 1000;
+  }
+  historyItems = all; historyIndex = 0; renderHistory("next");
+  clearInterval(historyTimer);
+  if (historyItems.length > 1) historyTimer = setInterval(() => { if (historyIndex < historyItems.length - 1) { historyIndex++; renderHistory("next"); } }, 7000);
+}
+
+function renderHistory(dir) {
+  const stage = document.getElementById("historyStage");
+  stage.classList.remove("slide-next", "slide-prev"); void stage.offsetWidth;
+  stage.classList.add(dir === "prev" ? "slide-prev" : "slide-next");
+  const total = historyItems.length, counter = document.getElementById("historyCounter");
+  if (!total) {
+    counter.textContent = "Sem mensagens registradas nesse ano.";
+    document.getElementById("historyRating").textContent = "";
+    document.getElementById("historyName").textContent = "❤️";
+    document.getElementById("historyMessage").textContent = "Que o próximo ciclo traga novas histórias.";
+    document.getElementById("historyDate").textContent = ""; return;
+  }
+  const item = historyItems[historyIndex];
+  counter.textContent = `Lembrança ${historyIndex + 1} de ${total}`;
+  document.getElementById("historyRating").textContent = formatStars(item.rating);
+  document.getElementById("historyName").textContent = "❤️ " + (item.name || "Anônimo");
+  document.getElementById("historyMessage").textContent = item.mensage || "";
+  document.getElementById("historyDate").textContent = item.created_at ? new Date(item.created_at).toLocaleString("pt-BR") : "";
+}
+
+document.getElementById("historyPrev").addEventListener("click", () => { clearInterval(historyTimer); historyIndex = Math.max(0, historyIndex - 1); renderHistory("prev"); });
+document.getElementById("historyNext").addEventListener("click", () => { clearInterval(historyTimer); historyIndex = Math.min(historyItems.length - 1, historyIndex + 1); renderHistory("next"); });
+document.getElementById("historyReplay").addEventListener("click", () => { historyLoadedYear = null; loadHistory(getCycleState(new Date()).historyYear); });
+
+const canvas = document.getElementById("fireworks"), ctx = canvas.getContext("2d");
+const resizeCanvas = () => { const r = window.devicePixelRatio || 1; canvas.width = window.innerWidth * r; canvas.height = window.innerHeight * r; ctx.setTransform(r, 0, 0, r, 0, 0); };
+window.addEventListener("resize", resizeCanvas); resizeCanvas();
+
+function launchFirework() {
+  const x = Math.random() * window.innerWidth, y = Math.random() * window.innerHeight * .65;
+  const colors = ["#ffd27d", "#ff4d4d", "#ff9a76", "#ffffff", "#ff1e56"];
+  for (let i = 0; i < 55; i++) {
+    const a = Math.random() * Math.PI * 2, sp = Math.random() * 4 + 1;
+    particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 90, color: colors[Math.floor(Math.random() * colors.length)] });
+  }
+}
+function startFireworks(year, remainingMs) {
+  if (fireworksRunning || remainingMs <= 0) return;
+  fireworksRunning = true; fireworksYear = year; launchFirework();
+  fireworksInterval = setInterval(launchFirework, 1800);
+  fireworksStopTimeout = setTimeout(stopFireworks, remainingMs);
+}
+function stopFireworks() { clearInterval(fireworksInterval); clearTimeout(fireworksStopTimeout); fireworksRunning = false; fireworksYear = null; particles = []; }
+
+(function anim() {
+  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  particles = particles.filter(p => p.life > 0);
+  for (const p of particles) { p.x += p.vx; p.y += p.vy; p.vy += .025; p.life--; ctx.globalAlpha = Math.max(0, p.life / 90); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); ctx.fill(); }
+  ctx.globalAlpha = 1; requestAnimationFrame(anim);
+})();
+
+tick(); loadWishes(); setInterval(tick, 1000); setInterval(loadWishes, 10000);
+</script>
+</body>
+</html>
