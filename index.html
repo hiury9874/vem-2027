@@ -3,132 +3,232 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090b22">
-<title>Vem, 2027! ✨</title>
+<meta name="theme-color" content="#160b2b">
+<title>Feliz Ano Novo 2027! ✨</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{color-scheme:dark;--gold:#ffd978;--pink:#ff72bd;--cyan:#74e8ff}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 0%,#34205f 0%,#15143d 38%,#080a1c 78%);overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.45;background-image:radial-gradient(#fff 1px,transparent 1px),radial-gradient(#a9c7ff 1px,transparent 1px);background-size:83px 83px,137px 137px;background-position:0 0,40px 60px}
-main{position:relative;z-index:1;width:min(920px,92%);margin:auto;padding:54px 0 60px;text-align:center}
-.eyebrow{letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-size:.75rem;font-weight:800}
-h1{font-size:clamp(3.2rem,11vw,7rem);line-height:.98;margin:18px 0 12px;letter-spacing:-.07em;text-shadow:0 0 35px #ffb6e966}
-h1 span{color:var(--gold)}
-.subtitle{color:#d8d5f0;font-size:clamp(1rem,2.6vw,1.2rem);margin:0 auto 35px;max-width:620px}
-.timer{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:690px;margin:0 auto 38px}
-.unit{padding:20px 8px;border:1px solid #ffffff24;border-radius:20px;background:#ffffff0d;backdrop-filter:blur(10px);box-shadow:0 12px 40px #0002}
-.number{font-size:clamp(2rem,7vw,4rem);font-weight:850;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
-.unit small{display:block;margin-top:9px;color:#c6c4df;text-transform:uppercase;letter-spacing:.13em;font-size:.68rem}
-.panel{max-width:680px;margin:0 auto;padding:27px;border:1px solid #ffffff26;border-radius:24px;background:#ffffff0d;text-align:left;box-shadow:0 18px 60px #0003;backdrop-filter:blur(12px)}
-.panel h2{text-align:center;margin:0 0 8px;font-size:1.55rem}
-.panel p{text-align:center;color:#d2cee9;margin:0 0 20px}
-label{display:block;font-weight:700;margin-bottom:9px}
-textarea{width:100%;min-height:125px;resize:vertical;border:1px solid #ffffff35;border-radius:14px;padding:15px;background:#090b22a8;color:white;font:inherit;outline:none}
-textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffd97820}
-button{display:block;width:100%;margin-top:13px;border:0;border-radius:14px;padding:14px 20px;background:linear-gradient(100deg,#ffbd68,#ff72bd);color:#21102c;font-weight:850;font-size:1rem;cursor:pointer}
-button:hover{filter:brightness(1.08);transform:translateY(-1px)}
-#feedback{text-align:center;min-height:24px;margin:12px 0 0;color:var(--gold);font-weight:650}
-.saved{margin-top:24px}.saved h3{font-size:1rem;color:var(--gold)}
-#wishList{padding-left:20px;color:#eeeafc;line-height:1.6;overflow-wrap:anywhere}
-.foot{margin-top:28px;color:#a9a6c9;font-size:.8rem}
-#fireworks{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
-#celebration{display:none;position:fixed;z-index:6;inset:0;align-items:center;justify-content:center;text-align:center;padding:20px;background:#090b2240;pointer-events:none}
-#celebration.show{display:flex}
-#celebration strong{font-size:clamp(3rem,12vw,8rem);line-height:1;color:#fff;text-shadow:0 0 18px #ffb6e9,0 0 55px #ff72bd}
-@media(max-width:520px){main{padding-top:42px}.timer{gap:7px}.unit{padding:16px 4px;border-radius:14px}.unit small{font-size:.58rem;letter-spacing:.06em}.panel{padding:20px}}
+body{margin:0;min-height:100vh;font-family:Arial,sans-serif;color:#fff;text-align:center;background:linear-gradient(145deg,#100522,#281044,#090319);overflow-x:hidden}
+header{padding:35px 15px 15px;position:relative;z-index:2}
+h1{color:#ffdc82;font-size:clamp(34px,8vw,56px);margin:10px 0;text-shadow:0 0 18px #ffb52e}
+.subtitle{color:#e4d5ff;font-size:17px;line-height:1.5}
+.container{width:92%;max-width:650px;margin:20px auto;position:relative;z-index:2}
+.countdown{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:28px 0}
+.time{background:#ffffff16;border:1px solid #d9b45c;border-radius:14px;padding:15px 12px;min-width:75px}
+.time strong{display:block;font-size:30px;color:#ffdc82}
+.time span{font-size:12px;color:#ddd}
+.card{background:#ffffff12;border:1px solid #ffffff25;border-radius:18px;padding:22px;margin:25px 0;text-align:left}
+.card h2{color:#ffdc82;text-align:center;margin-top:0}
+input,textarea{width:100%;padding:14px;margin:8px 0;border:0;border-radius:10px;font-size:16px;font-family:Arial,sans-serif;background:#fff;color:#222}
+textarea{min-height:110px;resize:vertical}
+button{width:100%;padding:15px;border:0;border-radius:10px;background:linear-gradient(90deg,#e8b94e,#ffdf91);color:#29163e;font-size:17px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.wish{background:#ffffff12;border-left:4px solid #e8bd60;padding:14px;border-radius:9px;margin:12px 0;overflow-wrap:anywhere}
+.wish strong{color:#ffdc82;display:block;margin-bottom:7px}
+.wish p{margin:0;line-height:1.5;white-space:pre-wrap}
+.wish small{display:block;color:#c6b6dc;margin-top:8px}
+#status{text-align:center;font-size:14px;margin-top:12px;color:#e8d8ff;min-height:20px}
+.vip-button{display:block;width:100%;padding:16px;margin:20px auto;border-radius:14px;background:linear-gradient(90deg,#13b95c,#087d3c);color:white;font-size:17px;font-weight:bold;text-decoration:none;text-align:center;box-shadow:0 0 18px #13b95c55}
+.vip-popup{display:none;position:fixed;bottom:18px;left:5%;width:90%;max-width:430px;background:#25133b;color:white;padding:22px;border:1px solid #e8bd60;border-radius:18px;box-shadow:0 5px 30px #0009;z-index:1000;text-align:center}
+.vip-popup h2{color:#ffd875;margin-top:0}
+.vip-popup p{line-height:1.5}
+.vip-close{background:transparent;color:#ddd;border:1px solid #777;margin-top:8px;padding:10px;font-size:14px}
+footer{padding:25px 10px;color:#c6b6dc;font-size:13px;position:relative;z-index:2}
+#fireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 </style>
 </head>
 <body>
 <canvas id="fireworks"></canvas>
-<div id="celebration"><strong>FELIZ 2027! ✨</strong></div>
-<main>
-  <div class="eyebrow">Uma nova história está chegando</div>
-  <h1>Vem, <span>2027!</span></h1>
-  <p class="subtitle">Que os próximos capítulos sejam cheios de coragem, conquistas, saúde, amor e motivos para sorrir. 💛</p>
-  <section class="timer" aria-label="Contagem regressiva">
-    <div class="unit"><div class="number" id="days">00</div><small>Dias</small></div>
-    <div class="unit"><div class="number" id="hours">00</div><small>Horas</small></div>
-    <div class="unit"><div class="number" id="minutes">00</div><small>Minutos</small></div>
-    <div class="unit"><div class="number" id="seconds">00</div><small>Segundos</small></div>
-  </section>
-  <section class="panel">
-    <h2>✨ O que você espera do seu 2027?</h2>
-    <p>Escreva seus sonhos, planos e desejos. Este espaço é seu!</p>
+
+<header>
+  <h1>✨ Feliz Ano Novo! ✨</h1>
+  <div class="subtitle">Que o novo ano traga paz, amor, saúde e realizações!</div>
+</header>
+
+<main class="container">
+  <h2 id="countdownTitle" style="color:#ffdc82">Contagem regressiva para 2027</h2>
+  <div class="countdown">
+    <div class="time"><strong id="days">00</strong><span>Dias</span></div>
+    <div class="time"><strong id="hours">00</strong><span>Horas</span></div>
+    <div class="time"><strong id="minutes">00</strong><span>Minutos</span></div>
+    <div class="time"><strong id="seconds">00</strong><span>Segundos</span></div>
+  </div>
+
+  <section class="card">
+    <h2>💜 Deixe seu desejo para 2027</h2>
+    <p style="text-align:center">Compartilhe uma mensagem de esperança, amor ou inspiração!</p>
     <form id="wishForm">
-      <label for="wish">Meu desejo para 2027 é...</label>
-      <textarea id="wish" maxlength="600" placeholder="Em 2027 eu quero realizar..., conquistar..., aprender..." required></textarea>
-      <button type="submit">Guardar meu desejo 💫</button>
+      <input id="name" type="text" maxlength="40" placeholder="Seu nome (opcional)">
+      <textarea id="message" maxlength="500" placeholder="Escreva sua mensagem ou desejo..." required></textarea>
+      <button id="submitButton" type="submit">✨ Publicar minha mensagem</button>
     </form>
-    <div id="feedback" aria-live="polite"></div>
-    <div class="saved" id="savedArea" hidden>
-      <h3>Seus desejos guardados neste aparelho:</h3>
-      <ul id="wishList"></ul>
-    </div>
+    <div id="status" aria-live="polite"></div>
   </section>
-  <div class="foot">Feito para sonhar alto. Que venha um ano incrível! 🥂</div>
+
+  <section class="card">
+    <h2>🌟 Inspirações de Ano Novo</h2>
+    <div id="wishesList"><p style="text-align:center">Carregando mensagens...</p></div>
+  </section>
+
+  <section class="card" style="text-align:center">
+    <h2>🔥 Quer pagar mais barato?</h2>
+    <p>Entre agora no nosso <strong>Grupo VIP de Promoções</strong> e receba cupons secretos e ofertas relâmpago direto no seu celular antes que acabem!</p>
+    <a class="vip-button" href="https://chat.whatsapp.com/KR2kqJngcX7DBsmALATtMd?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer">👉 Quero entrar no grupo gratuito</a>
+  </section>
 </main>
+
+<div id="vipPopup" class="vip-popup" role="dialog" aria-label="Convite para o grupo de promoções">
+  <h2>🔥 Quer pagar mais barato?</h2>
+  <p>Entre agora no nosso <strong>Grupo VIP de Promoções</strong> e receba cupons secretos e ofertas relâmpago direto no seu celular antes que acabem!</p>
+  <a class="vip-button" href="https://chat.whatsapp.com/KR2kqJngcX7DBsmALATtMd?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer">👉 Quero entrar no grupo gratuito</a>
+  <button class="vip-close" type="button" onclick="fecharVip()">Agora não</button>
+</div>
+
+<footer>Feito com ❤️ para celebrar um novo começo!<br>Que 2027 seja incrível!</footer>
+
 <script>
-const target = new Date('2027-01-01T00:00:00');
-const pad = n => String(n).padStart(2,'0');
-let celebrated = false;
+// CONEXÃO COM O SUPABASE
+const SUPABASE_URL = "https://snykdzjrvgiqrvxqmpeq.supabase.co";
+const SUPABASE_KEY = "sb_publishable_xRwswqM_uX1zzqq6sKOVOA_nPK67u4_";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// CONTAGEM REGRESSIVA: 2027 e, depois, 2028
 function updateCountdown(){
-  const diff = target.getTime() - Date.now();
-  if(diff <= 0){
-    ['days','hours','minutes','seconds'].forEach(id=>document.getElementById(id).textContent='00');
-    if(!celebrated){celebrated=true;document.getElementById('celebration').classList.add('show');startFireworks();}
-    return;
-  }
-  document.getElementById('days').textContent=pad(Math.floor(diff/86400000));
-  document.getElementById('hours').textContent=pad(Math.floor(diff%86400000/3600000));
-  document.getElementById('minutes').textContent=pad(Math.floor(diff%3600000/60000));
-  document.getElementById('seconds').textContent=pad(Math.floor(diff%60000/1000));
+  const now = new Date();
+  const targetYear = now >= new Date(2027,0,1,0,0,0) ? 2028 : 2027;
+  const target = new Date(targetYear,0,1,0,0,0);
+  const diff = Math.max(0,target-now);
+  document.getElementById("countdownTitle").textContent = "Contagem regressiva para " + targetYear;
+  document.getElementById("days").textContent = Math.floor(diff/86400000);
+  document.getElementById("hours").textContent = String(Math.floor(diff%86400000/3600000)).padStart(2,"0");
+  document.getElementById("minutes").textContent = String(Math.floor(diff%3600000/60000)).padStart(2,"0");
+  document.getElementById("seconds").textContent = String(Math.floor(diff%60000/1000)).padStart(2,"0");
 }
-updateCountdown();setInterval(updateCountdown,250);
+updateCountdown();
+setInterval(updateCountdown,1000);
 
-const form=document.getElementById('wishForm'), field=document.getElementById('wish');
-const list=document.getElementById('wishList'), area=document.getElementById('savedArea');
-function loadWishes(){
-  let wishes=[];try{wishes=JSON.parse(localStorage.getItem('desejos2027')||'[]')}catch(e){}
-  list.innerHTML='';
-  wishes.forEach(w=>{const li=document.createElement('li');li.textContent=w;list.appendChild(li)});
-  area.hidden=wishes.length===0;
-}
-form.addEventListener('submit',e=>{
-  e.preventDefault();const value=field.value.trim();if(!value)return;
-  let wishes=[];try{wishes=JSON.parse(localStorage.getItem('desejos2027')||'[]')}catch(e){}
-  wishes.push(value);localStorage.setItem('desejos2027',JSON.stringify(wishes));
-  field.value='';document.getElementById('feedback').textContent='Seu desejo foi guardado neste aparelho. Que ele se realize! 💛';loadWishes();
+// PUBLICAR MENSAGENS NA TABELA wishes (coluna mensage)
+const form = document.getElementById("wishForm");
+const statusBox = document.getElementById("status");
+const submitButton = document.getElementById("submitButton");
+
+form.addEventListener("submit",async function(event){
+  event.preventDefault();
+  const name = document.getElementById("name").value.trim();
+  const mensage = document.getElementById("message").value.trim();
+  if(!mensage){statusBox.textContent="Escreva uma mensagem primeiro!";return;}
+  submitButton.disabled = true;
+  submitButton.textContent = "Publicando...";
+  statusBox.textContent = "";
+  try{
+    const {error} = await db.from("wishes").insert([{name:name || null,mensage:mensage}]);
+    if(error) throw error;
+    statusBox.textContent = "❤️ Sua mensagem foi publicada!";
+    form.reset();
+    await loadWishes();
+  }catch(error){
+    console.error("Erro ao publicar:",error);
+    statusBox.textContent = "Não foi possível publicar. Verifique sua conexão e tente novamente.";
+  }finally{
+    submitButton.disabled = false;
+    submitButton.textContent = "✨ Publicar minha mensagem";
+  }
 });
-loadWishes();
 
-// Fogos desenhados no canvas, iniciados quando o relógio chega a 00:00.
-const canvas=document.getElementById('fireworks'),ctx=canvas.getContext('2d');
-let particles=[],fireworksRunning=false;
-function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
-addEventListener('resize',resize);resize();
-function burst(x,y){
-  const hue=Math.random()*360;
-  for(let i=0;i<95;i++){
-    const angle=Math.random()*Math.PI*2,speed=1.5+Math.random()*5.5;
-    particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:65+Math.random()*35,max:100,hue, size:1.5+Math.random()*2.5});
-  }
-}
-function startFireworks(){
-  if(fireworksRunning)return;fireworksRunning=true;
-  let last=0;
-  function frame(t){
-    ctx.fillStyle='rgba(8,10,28,.18)';ctx.fillRect(0,0,innerWidth,innerHeight);
-    if(t-last>520){burst(innerWidth*(.12+Math.random()*.76),innerHeight*(.12+Math.random()*.55));last=t}
-    particles=particles.filter(p=>p.life>0);
-    for(const p of particles){
-      p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.99;p.vy*=.99;p.life--;
-      ctx.beginPath();ctx.fillStyle=`hsla(${p.hue},100%,65%,${Math.max(0,p.life/p.max)})`;ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
+// CARREGAR AS MENSAGENS DE TODOS OS VISITANTES
+async function loadWishes(){
+  const list = document.getElementById("wishesList");
+  try{
+    const {data,error} = await db.from("wishes")
+      .select("id,created_at,name,mensage")
+      .order("created_at",{ascending:false})
+      .limit(100);
+    if(error) throw error;
+    list.replaceChildren();
+    if(!data || data.length===0){
+      const empty=document.createElement("p");
+      empty.textContent="Seja a primeira pessoa a deixar uma inspiração! 💜";
+      empty.style.textAlign="center";
+      list.appendChild(empty);
+      return;
     }
-    requestAnimationFrame(frame);
+    data.forEach(item=>{
+      const card=document.createElement("div");
+      card.className="wish";
+      const author=document.createElement("strong");
+      author.textContent="💜 "+(item.name || "Anônimo");
+      const message=document.createElement("p");
+      message.textContent=item.mensage || "";
+      const date=document.createElement("small");
+      date.textContent=item.created_at ? new Date(item.created_at).toLocaleString("pt-BR") : "";
+      card.append(author,message,date);
+      list.appendChild(card);
+    });
+  }catch(error){
+    console.error("Erro ao carregar mensagens:",error);
+    list.textContent="Não foi possível carregar as mensagens. Atualize a página.";
   }
-  requestAnimationFrame(frame);
 }
-if(Date.now()>=target.getTime()){celebrated=true;document.getElementById('celebration').classList.add('show');startFireworks();}
+loadWishes();
+setInterval(loadWishes,10000);
+
+// CONVITE DO GRUPO VIP: primeiro aviso em 30 segundos,
+// depois a cada 3 minutos. Fechar esconde apenas o aviso atual.
+const vipPopup=document.getElementById("vipPopup");
+function mostrarVip(){vipPopup.style.display="block";}
+function fecharVip(){vipPopup.style.display="none";}
+setTimeout(mostrarVip,30000);
+setInterval(mostrarVip,180000);
+
+// FOGOS DE ARTIFÍCIO
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+let particles=[];
+function resizeCanvas(){
+  const ratio=window.devicePixelRatio||1;
+  canvas.width=window.innerWidth*ratio;
+  canvas.height=window.innerHeight*ratio;
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+}
+window.addEventListener("resize",resizeCanvas);
+resizeCanvas();
+
+function launchFirework(){
+  const x=Math.random()*window.innerWidth;
+  const y=Math.random()*window.innerHeight*.65;
+  const colors=["#ffdc82","#ff69b4","#9b7bff","#ffffff","#5dffca"];
+  for(let i=0;i<55;i++){
+    const angle=Math.random()*Math.PI*2;
+    const speed=Math.random()*4+1;
+    particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:90,color:colors[Math.floor(Math.random()*colors.length)]});
+  }
+}
+function animateFireworks(){
+  ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+  particles=particles.filter(p=>p.life>0);
+  particles.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.vy+=.025;p.life--;
+    ctx.globalAlpha=Math.max(0,p.life/90);
+    ctx.fillStyle=p.color;
+    ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill();
+  });
+  ctx.globalAlpha=1;
+  requestAnimationFrame(animateFireworks);
+}
+animateFireworks();
+
+function startFireworks(){setInterval(launchFirework,1800);}
+if(new Date()>=new Date(2027,0,1)){
+  startFireworks();
+}else{
+  const newYearCheck=setInterval(()=>{
+    if(new Date()>=new Date(2027,0,1)){
+      clearInterval(newYearCheck);
+      for(let i=0;i<5;i++) setTimeout(launchFirework,i*500);
+      startFireworks();
+    }
+  },1000);
+}
 </script>
 </body>
 </html>
