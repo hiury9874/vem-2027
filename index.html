@@ -35,14 +35,19 @@ button:disabled{opacity:.6;cursor:wait}
 .vip-close{background:transparent;color:#ddd;border:1px solid #777;margin-top:8px;padding:10px;font-size:14px}
 footer{padding:25px 10px;color:#c6b6dc;font-size:13px;position:relative;z-index:2}
 #fireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.sound-control{position:relative;z-index:3;width:auto;max-width:300px;margin:12px auto 0;padding:11px 18px;font-size:14px}
+#soundStatus{text-align:center;color:#e4d5ff;font-size:12px;margin:7px 0}
 </style>
 </head>
 <body>
 <canvas id="fireworks"></canvas>
+<audio id="fireworksAudio" src="./audios/fogos.mp3" preload="auto" loop></audio>
 
 <header>
   <h1>✨ Feliz Ano Novo! ✨</h1>
   <div class="subtitle">Que o novo ano traga paz, amor, saúde e realizações!</div>
+  <button id="soundButton" class="sound-control" type="button">🔊 Ativar som dos fogos</button>
+  <div id="soundStatus" aria-live="polite">Ative o som uma vez para permitir a reprodução durante a virada.</div>
 </header>
 
 <main class="container">
@@ -55,19 +60,36 @@ footer{padding:25px 10px;color:#c6b6dc;font-size:13px;position:relative;z-index:
   </div>
 
   <section class="card">
-    <h2>💜 Deixe seu desejo para 2027</h2>
-    <p style="text-align:center">Compartilhe uma mensagem de esperança, amor ou inspiração!</p>
+    <h2>💜 O que você deseja para 2027?</h2>
+    <p style="text-align:center">Deixe seu sonho, sua meta ou seu desejo. A caixinha ficará aberta durante todo o ano de 2027. ❤️</p>
     <form id="wishForm">
       <input id="name" type="text" maxlength="40" placeholder="Seu nome (opcional)">
-      <textarea id="message" maxlength="500" placeholder="Escreva sua mensagem ou desejo..." required></textarea>
+      <textarea id="message" maxlength="500" placeholder="O que você deseja conquistar em 2027? Escreva aqui..." required></textarea>
       <button id="submitButton" type="submit">✨ Publicar minha mensagem</button>
     </form>
     <div id="status" aria-live="polite"></div>
   </section>
 
-  <section class="card">
-    <h2>🌟 Inspirações de Ano Novo</h2>
+  <section class="card" id="publicWishesSection">
+    <h2>🌟 Desejos compartilhados</h2>
     <div id="wishesList"><p style="text-align:center">Carregando mensagens...</p></div>
+  </section>
+
+  <section class="card" id="historySection" style="display:none;text-align:center">
+    <h2>⏳ Túnel do Tempo — Retrospectiva de 2027</h2>
+    <p id="historyIntro">Cada mensagem guarda um sonho, uma lembrança e um pedacinho de 2027.</p>
+    <div id="historyCounter" style="color:#e4d5ff;margin:16px 0">Preparando as lembranças...</div>
+    <div id="historyStage" class="wish" style="min-height:170px;display:flex;flex-direction:column;justify-content:center;text-align:left">
+      <strong id="historyName">💜</strong>
+      <p id="historyMessage">Carregando o histórico...</p>
+      <small id="historyDate"></small>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button id="historyPrev" type="button" style="flex:1">← Anterior</button>
+      <button id="historyNext" type="button" style="flex:1">Próxima →</button>
+    </div>
+    <button id="historyReplay" type="button" style="margin-top:10px">↻ Rever retrospectiva</button>
+    <p style="font-size:13px;color:#c6b6dc;margin-bottom:0">Obrigado por fazer parte dessa história! ❤️</p>
   </section>
 
   <section class="card" style="text-align:center">
@@ -92,17 +114,20 @@ const SUPABASE_URL = "https://snykdzjrvgiqrvxqmpeq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_xRwswqM_uX1zzqq6sKOVOA_nPK67u4_";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// DATAS DA VIRADA E DO FIM DOS FOGOS (HORÁRIO LOCAL DO VISITANTE)
-const NEW_YEAR_2027 = new Date(2027, 0, 1, 0, 0, 0, 0);
-const FIREWORKS_END = new Date(2027, 0, 1, 0, 5, 0, 0);
+// Horários de Brasília (UTC-3).
+const NEW_YEAR_2027 = new Date("2027-01-01T00:00:00-03:00");
+const NEW_YEAR_2028 = new Date("2028-01-01T00:00:00-03:00");
+const FIREWORKS_END_2027 = new Date("2027-01-01T00:05:00-03:00");
+const FIREWORKS_END_2028 = new Date("2028-01-01T00:05:00-03:00");
+const HISTORY_START = FIREWORKS_END_2028;
 
-// CONTAGEM REGRESSIVA: 2027 e, depois, 2028
 function updateCountdown(){
   const now = new Date();
-  const targetYear = now >= NEW_YEAR_2027 ? 2028 : 2027;
-  const target = new Date(targetYear, 0, 1, 0, 0, 0, 0);
-  const diff = Math.max(0, target - now);
-  document.getElementById("countdownTitle").textContent = "Contagem regressiva para " + targetYear;
+  const targetYear = now < NEW_YEAR_2027 ? 2027 : 2028;
+  const target = targetYear === 2027 ? NEW_YEAR_2027 : NEW_YEAR_2028;
+  const diff = Math.max(0, target.getTime() - now.getTime());
+  document.getElementById("countdownTitle").textContent =
+    now >= HISTORY_START ? "✨ Nossa retrospectiva de 2027" : "Contagem regressiva para " + targetYear;
   document.getElementById("days").textContent = Math.floor(diff / 86400000);
   document.getElementById("hours").textContent = String(Math.floor(diff % 86400000 / 3600000)).padStart(2, "0");
   document.getElementById("minutes").textContent = String(Math.floor(diff % 3600000 / 60000)).padStart(2, "0");
@@ -110,6 +135,43 @@ function updateCountdown(){
 }
 updateCountdown();
 setInterval(updateCountdown, 1000);
+
+// Som: o visitante precisa tocar no botão pelo menos uma vez,
+// pois navegadores normalmente bloqueiam áudio automático sem interação.
+const fireworksAudio = document.getElementById("fireworksAudio");
+const soundButton = document.getElementById("soundButton");
+const soundStatus = document.getElementById("soundStatus");
+let soundEnabled = false;
+
+soundButton.addEventListener("click", async () => {
+  try {
+    fireworksAudio.volume = 0.85;
+    await fireworksAudio.play();
+    fireworksAudio.pause();
+    fireworksAudio.currentTime = 0;
+    soundEnabled = true;
+    soundButton.textContent = "🔊 Som ativado";
+    soundStatus.textContent = "Pronto! O áudio tocará junto com os fogos na virada.";
+  } catch (error) {
+    console.error("Não foi possível ativar o áudio:", error);
+    soundStatus.textContent = "Não foi possível ativar. Confira se audios/fogos.mp3 foi enviado ao GitHub.";
+  }
+});
+
+async function startFireworksAudio(){
+  if (!soundEnabled) return;
+  try {
+    fireworksAudio.currentTime = 0;
+    await fireworksAudio.play();
+  } catch (error) {
+    console.warn("O navegador não permitiu iniciar o áudio:", error);
+    soundStatus.textContent = "Toque em “Ativar som dos fogos” para liberar o áudio.";
+  }
+}
+function stopFireworksAudio(){
+  fireworksAudio.pause();
+  fireworksAudio.currentTime = 0;
+}
 
 // PUBLICAR MENSAGENS NA TABELA wishes (coluna mensage)
 const form = document.getElementById("wishForm");
@@ -120,6 +182,10 @@ form.addEventListener("submit", async function(event){
   event.preventDefault();
   const name = document.getElementById("name").value.trim();
   const mensage = document.getElementById("message").value.trim();
+  if (Date.now() >= NEW_YEAR_2028.getTime()) {
+    statusBox.textContent = "As publicações de 2027 foram encerradas. Obrigado por participar! ❤️";
+    return;
+  }
   if (!mensage) { statusBox.textContent = "Escreva uma mensagem primeiro!"; return; }
   submitButton.disabled = true;
   submitButton.textContent = "Publicando...";
@@ -139,7 +205,7 @@ form.addEventListener("submit", async function(event){
   }
 });
 
-// CARREGAR AS MENSAGENS DE TODOS OS VISITANTES
+// Mural público: mostra as 100 mensagens mais recentes.
 async function loadWishes(){
   const list = document.getElementById("wishesList");
   try {
@@ -176,23 +242,25 @@ async function loadWishes(){
 loadWishes();
 setInterval(loadWishes, 10000);
 
-// CONVITE DO GRUPO VIP: primeiro aviso em 30 segundos,
-// depois a cada 3 minutos. Fechar esconde apenas o aviso atual.
+// Convite do Grupo VIP
 const vipPopup = document.getElementById("vipPopup");
 function mostrarVip(){ vipPopup.style.display = "block"; }
 function fecharVip(){ vipPopup.style.display = "none"; }
 setTimeout(mostrarVip, 30000);
 setInterval(mostrarVip, 180000);
 
-// FOGOS: começam na virada de 2027 e terminam exatamente às 00:05.
-// Depois disso, a página recarrega uma vez para mostrar a contagem de 2028.
+// Fogos e retrospectiva
 const canvas = document.getElementById("fireworks");
 const ctx = canvas.getContext("2d");
 let particles = [];
 let fireworksInterval = null;
 let fireworksStopTimeout = null;
 let fireworksRunning = false;
-let pageReloadedAfterFireworks = false;
+let fireworksEventYear = null;
+let historyStarted = false;
+let historyItems = [];
+let historyIndex = 0;
+let historyTimer = null;
 
 function resizeCanvas(){
   const ratio = window.devicePixelRatio || 1;
@@ -239,62 +307,165 @@ function animateFireworks(){
   requestAnimationFrame(animateFireworks);
 }
 
-function stopFireworksAndRefresh(){
-  if (fireworksInterval) clearInterval(fireworksInterval);
-  if (fireworksStopTimeout) clearTimeout(fireworksStopTimeout);
-  fireworksInterval = null;
-  fireworksRunning = false;
-  particles = [];
-  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-
-  // Evita recarregamentos repetidos; a página já estará na contagem de 2028.
-  if (!pageReloadedAfterFireworks) {
-    pageReloadedAfterFireworks = true;
-    window.location.reload();
-  }
-}
-
-function startFireworks(){
+function startFireworks(year){
   if (fireworksRunning) return;
-  const now = new Date();
-  if (now >= FIREWORKS_END) {
-    updateCountdown();
-    return;
-  }
+  const endDate = year === 2027 ? FIREWORKS_END_2027 : FIREWORKS_END_2028;
+  const remaining = endDate.getTime() - Date.now();
+  if (remaining <= 0) return;
 
   fireworksRunning = true;
+  fireworksEventYear = year;
   for (let i = 0; i < 5; i++) {
     setTimeout(() => {
       if (fireworksRunning) launchFirework();
     }, i * 500);
   }
   fireworksInterval = setInterval(launchFirework, 1800);
-
-  // Calcula o tempo restante até 00:05, inclusive se a pessoa abrir o site depois da meia-noite.
-  const remaining = FIREWORKS_END.getTime() - Date.now();
-  fireworksStopTimeout = setTimeout(stopFireworksAndRefresh, Math.max(0, remaining));
+  startFireworksAudio();
+  fireworksStopTimeout = setTimeout(stopFireworks, remaining);
 }
 
+function stopFireworks(){
+  if (fireworksInterval) clearInterval(fireworksInterval);
+  if (fireworksStopTimeout) clearTimeout(fireworksStopTimeout);
+  fireworksInterval = null;
+  fireworksStopTimeout = null;
+  fireworksRunning = false;
+  stopFireworksAudio();
+  particles = [];
+  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+  if (fireworksEventYear === 2028) {
+    beginHistory();
+  } else {
+    updateCountdown();
+  }
+  fireworksEventYear = null;
+}
 animateFireworks();
 
-// Se a pessoa abrir o site antes da virada, aguarda a meia-noite.
-// Se abrir entre 00:00 e 00:05, inicia os fogos pelo tempo restante.
-// Depois de 00:05, mostra diretamente o cronômetro para 2028.
-const nowAtLoad = new Date();
-if (nowAtLoad >= NEW_YEAR_2027 && nowAtLoad < FIREWORKS_END) {
-  startFireworks();
-} else if (nowAtLoad < NEW_YEAR_2027) {
-  const newYearCheck = setInterval(() => {
-    const now = new Date();
-    if (now >= NEW_YEAR_2027) {
-      clearInterval(newYearCheck);
-      if (now < FIREWORKS_END) startFireworks();
-      else updateCountdown();
-    }
-  }, 500);
-} else {
-  updateCountdown();
+// Busca todas as mensagens de 2027 em páginas, não apenas as 100 do mural.
+// Limites em UTC equivalentes ao ano civil de 2027 em Brasília.
+async function fetchAll2027Wishes(){
+  const startUtc = "2027-01-01T03:00:00.000Z";
+  const endUtc = "2028-01-01T03:00:00.000Z";
+  const pageSize = 1000;
+  let offset = 0;
+  const all = [];
+
+  while (true) {
+    const {data, error} = await db.from("wishes")
+      .select("id,created_at,name,mensage")
+      .gte("created_at", startUtc)
+      .lt("created_at", endUtc)
+      .order("created_at", {ascending: true})
+      .range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    if (data && data.length) all.push(...data);
+    if (!data || data.length < pageSize) break;
+    offset += pageSize;
+  }
+  return all;
 }
-</script>
-</body>
-</html>
+
+function renderHistoryItem(){
+  const total = historyItems.length;
+  const nameEl = document.getElementById("historyName");
+  const messageEl = document.getElementById("historyMessage");
+  const dateEl = document.getElementById("historyDate");
+  const counterEl = document.getElementById("historyCounter");
+
+  if (!total) {
+    counterEl.textContent = "Ainda não encontramos mensagens publicadas em 2027.";
+    nameEl.textContent = "💜 Uma página em branco";
+    messageEl.textContent = "Obrigado por visitar o nosso Túnel do Tempo. Que seus sonhos continuem vivos!";
+    dateEl.textContent = "";
+    showHistoryControls();
+    return;
+  }
+  const item = historyItems[historyIndex];
+  counterEl.textContent = `Lembrança ${historyIndex + 1} de ${total}`;
+  nameEl.textContent = "💜 " + (item.name || "Anônimo");
+  messageEl.textContent = item.mensage || "";
+  dateEl.textContent = item.created_at ? new Date(item.created_at).toLocaleString("pt-BR") : "";
+}
+
+function showHistoryControls(){
+  const total = historyItems.length;
+  document.getElementById("historyPrev").disabled = total < 2 || historyIndex === 0;
+  document.getElementById("historyNext").disabled = total < 2 || historyIndex >= total - 1;
+}
+function stopHistoryPlayback(){
+  if (historyTimer) clearInterval(historyTimer);
+  historyTimer = null;
+}
+function startHistoryPlayback(){
+  stopHistoryPlayback();
+  historyIndex = 0;
+  renderHistoryItem();
+  showHistoryControls();
+  if (historyItems.length > 1) {
+    historyTimer = setInterval(() => {
+      if (historyIndex < historyItems.length - 1) {
+        historyIndex++;
+        renderHistoryItem();
+        showHistoryControls();
+      } else {
+        stopHistoryPlayback();
+      }
+    }, 7000);
+  }
+}
+
+async function beginHistory(){
+  if (historyStarted) return;
+  historyStarted = true;
+  stopHistoryPlayback();
+  document.getElementById("countdownTitle").textContent = "✨ Nossa retrospectiva de 2027";
+  document.getElementById("publicWishesSection").style.display = "none";
+  document.getElementById("historySection").style.display = "block";
+  document.getElementById("historyIntro").textContent =
+    "Durante 2027, cada pessoa deixou aqui um desejo. Agora vamos reviver essas mensagens, uma por uma. ❤️";
+  document.getElementById("historyCounter").textContent = "Buscando todas as mensagens de 2027...";
+  document.getElementById("historyName").textContent = "💜";
+  document.getElementById("historyMessage").textContent = "Carregando as lembranças...";
+  document.getElementById("historyDate").textContent = "";
+  closeWishForm();
+  try {
+    historyItems = await fetchAll2027Wishes();
+    startHistoryPlayback();
+  } catch (error) {
+    console.error("Erro ao carregar o histórico completo:", error);
+    document.getElementById("historyCounter").textContent =
+      "Não foi possível carregar o histórico agora. Toque em “Tentar carregar novamente”.";
+    document.getElementById("historyReplay").textContent = "↻ Tentar carregar novamente";
+  }
+}
+
+document.getElementById("historyPrev").addEventListener("click", () => {
+  stopHistoryPlayback();
+  historyIndex = Math.max(0, historyIndex - 1);
+  renderHistoryItem();
+  showHistoryControls();
+});
+document.getElementById("historyNext").addEventListener("click", () => {
+  stopHistoryPlayback();
+  historyIndex = Math.min(historyItems.length - 1, historyIndex + 1);
+  renderHistoryItem();
+  showHistoryControls();
+});
+document.getElementById("historyReplay").addEventListener("click", () => {
+  if (!historyItems.length) {
+    historyStarted = false;
+    beginHistory();
+  } else {
+    startHistoryPlayback();
+  }
+});
+
+function closeWishForm(){
+  document.getElementById("wishForm").querySelectorAll("input, textarea, button").forEach(el => {
+    el.disabled = true;
+  });
+  document.getElementById("status").textContent =
+    "As publicações de 2027 foram encerradas. Obrigado p
