@@ -179,7 +179,7 @@ function tick() {
   document.getElementById("formTitle").textContent = `❤️ O que você deseja para ${s.targetYear}?`;
   document.getElementById("historyTitle").textContent = `⏳ Túnel do Tempo — Retrospectiva de ${s.historyYear}`;
   document.getElementById("countdownTitle").textContent = s.phase === "history"
-    ? `✨ Retrospectiva de ${s.historyYear} · Rumo a ${s.targetYear}`
+    ? `✨ Retrospectiva de ${s.eventYear} · Rumo a ${s.targetYear}`
     : `Contagem regressiva para ${s.targetYear}`;
 
   const diff = Math.max(0, s.targetDate.getTime() - now.getTime());
