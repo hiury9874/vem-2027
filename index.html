@@ -27,8 +27,8 @@ h1{color:var(--gold);font-size:clamp(34px,8vw,56px);margin:10px 0;text-shadow:0 
 input,textarea{width:100%;padding:14px;margin:8px 0;border:0;border-radius:10px;font-size:16px;font-family:Arial,sans-serif;background:#fff;color:#222}
 textarea{min-height:110px;resize:vertical}
 button{width:100%;padding:15px;border:0;border-radius:10px;background:linear-gradient(90deg,#d93829,#ffae42);color:#220608;font-size:17px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.6;cursor:wait}
-.rating-box{display:flex;justify-content:center;gap:8px;margin:8px 0 4px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.rating-box{display:flex;justify-content:center;gap:8px;margin:8px 0 12px}
 .star-btn{width:auto;padding:4px 8px;background:transparent;color:#9d6b6b;font-size:28px;line-height:1}
 .star-btn.active,.star-btn:hover{color:var(--gold)}
 .rating-summary{text-align:center;color:var(--muted);font-size:14px;margin:-4px 0 14px}
@@ -66,6 +66,7 @@ footer{padding:25px 10px;color:#e3b8b2;font-size:13px;position:relative;z-index:
     <div class="time"><strong id="minutes">00</strong><span>Minutos</span></div>
     <div class="time"><strong id="seconds">00</strong><span>Segundos</span></div>
   </div>
+
   <section class="card">
     <h2 id="formTitle">❤️ O que você deseja?</h2>
     <form id="wishForm">
@@ -82,11 +83,13 @@ footer{padding:25px 10px;color:#e3b8b2;font-size:13px;position:relative;z-index:
     </form>
     <div id="status" aria-live="polite"></div>
   </section>
+
   <section class="card" id="publicWishesSection">
     <h2>🌟 Desejos compartilhados</h2>
     <div id="ratingSummary" class="rating-summary"></div>
     <div id="wishesList"></div>
   </section>
+
   <section class="card" id="historySection" style="display:none;text-align:center">
     <h2 id="historyTitle">⏳ Túnel do Tempo</h2>
     <div id="historyCounter" style="color:var(--muted);margin:16px 0"></div>
@@ -102,31 +105,41 @@ footer{padding:25px 10px;color:#e3b8b2;font-size:13px;position:relative;z-index:
     </div>
     <button id="historyReplay" type="button" style="margin-top:10px">↻ Rever retrospectiva</button>
   </section>
+
   <section class="card" style="text-align:center">
     <h2>🔥 Quer pagar mais barato?</h2>
     <p>Entre no nosso <strong>Grupo VIP de Promoções</strong> e receba cupons e ofertas relâmpago.</p>
     <a class="vip-button" href="https://chat.whatsapp.com/KR2kqJngcX7DBsmALATtMd?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer">👉 Quero entrar no grupo gratuito</a>
   </section>
 </main>
+
 <div id="vipPopup" class="vip-popup" role="dialog" aria-label="Convite para o grupo de promoções">
   <h2>🔥 Quer pagar mais barato?</h2>
   <p>Entre no nosso <strong>Grupo VIP de Promoções</strong> e receba cupons e ofertas relâmpago.</p>
   <a class="vip-button" href="https://chat.whatsapp.com/KR2kqJngcX7DBsmALATtMd?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer">👉 Quero entrar no grupo gratuito</a>
   <button class="vip-close" type="button" onclick="fecharVip()">Agora não</button>
 </div>
+
 <footer>Feito com ❤️ para celebrar um novo começo!</footer>
+
 <script>
 const OFFSET_MS = -3 * 60 * 60 * 1000;
 const FIVE_MIN_MS = 5 * 60 * 1000;
+const TABLE = "wishes";
+
 const newYearUtc = y => new Date(Date.UTC(y, 0, 1, 3, 0, 0, 0));
 const getYearRangeUtc = y => ({ startUtc: newYearUtc(y).toISOString(), endUtc: newYearUtc(y + 1).toISOString() });
+
 const getCycleState = (now = new Date()) => {
-  const t = now.getTime(), y = new Date(t + OFFSET_MS).getUTCFullYear();
-  const ny = newYearUtc(y).getTime(), fwEnd = ny + FIVE_MIN_MS;
+  const t = now.getTime();
+  const y = new Date(t + OFFSET_MS).getUTCFullYear();
+  const ny = newYearUtc(y).getTime();
+  const fwEnd = ny + FIVE_MIN_MS;
   if (t >= ny && t < fwEnd) return { phase: "fireworks", eventYear: y, targetDate: new Date(fwEnd), targetYear: y + 1, historyYear: y - 1 };
   if (t >= fwEnd) return { phase: "history", eventYear: y, targetDate: newYearUtc(y + 1), targetYear: y + 1, historyYear: y };
   return { phase: "countdown", eventYear: y, targetDate: newYearUtc(y), targetYear: y, historyYear: y - 1 };
 };
+
 const formatStars = r => {
   const n = Number(r);
   if (!Number.isFinite(n) || n < 1) return "";
@@ -152,6 +165,12 @@ const vipPopup = document.getElementById("vipPopup");
 window.fecharVip = () => { vipDismissed = true; vipPopup.style.display = "none"; };
 setTimeout(() => { if (!vipDismissed) vipPopup.style.display = "block"; }, 30000);
 setInterval(() => { if (!vipDismissed) vipPopup.style.display = "block"; }, 180000);
+
+function syncHistoryButtons() {
+  const total = historyItems.length;
+  document.getElementById("historyPrev").disabled = total <= 1 || historyIndex <= 0;
+  document.getElementById("historyNext").disabled = total <= 1 || historyIndex >= total - 1;
+}
 
 function tick() {
   const now = new Date(), s = getCycleState(now);
@@ -180,65 +199,115 @@ function tick() {
 
 document.getElementById("wishForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const name = document.getElementById("name").value.trim(), mensage = document.getElementById("message").value.trim();
+  const name = document.getElementById("name").value.trim();
+  const mensage = document.getElementById("message").value.trim();
   if (!mensage) return;
-  const btn = document.getElementById("submitButton"); btn.disabled = true;
+  const btn = document.getElementById("submitButton");
+  const status = document.getElementById("status");
+  btn.disabled = true;
+  status.textContent = "Publicando...";
   try {
-    const { error } = await db.from("wishes").insert([{ name: name || null, mensage, rating: selectedRating || null }]);
+    const { error } = await db.from(TABLE).insert([{ name: name || null, mensage, rating: selectedRating || null }]);
     if (error) throw error;
-    document.getElementById("status").textContent = "❤️ Sua mensagem foi publicada!";
-    e.target.reset(); selectedRating = 0;
+    status.textContent = "❤️ Sua mensagem foi publicada!";
+    e.target.reset();
+    selectedRating = 0;
     document.querySelectorAll(".star-btn").forEach(b => b.classList.remove("active"));
     await loadWishes();
-  } catch { document.getElementById("status").textContent = "Não foi possível publicar agora."; }
-  finally { btn.disabled = false; }
+    if (getCycleState(new Date()).phase === "history") {
+      historyLoadedYear = null;
+      await loadHistory(getCycleState(new Date()).historyYear);
+    }
+  } catch (err) {
+    console.error("Erro ao publicar:", err);
+    status.textContent = err?.message ? `Erro: ${err.message}` : "Não foi possível publicar agora.";
+  } finally {
+    btn.disabled = false;
+  }
 });
 
 async function loadWishes() {
   const list = document.getElementById("wishesList"), summary = document.getElementById("ratingSummary");
-  const { data, error } = await db.from("wishes").select("id,created_at,name,mensage,rating").order("created_at", { ascending: false }).limit(100);
-  if (error) return;
+  const { data, error } = await db
+    .from(TABLE)
+    .select("id,created_at,name,mensage,rating")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) {
+    console.error("Erro ao carregar mural:", error);
+    return;
+  }
   list.replaceChildren();
   const rated = (data || []).filter(d => Number(d.rating) >= 1);
   summary.textContent = rated.length ? `Média: ${(rated.reduce((a, d) => a + Number(d.rating), 0) / rated.length).toFixed(1)} ★ (${rated.length} avaliações)` : "";
   (data || []).forEach((item, i) => {
-    const card = document.createElement("div"); card.className = "wish"; card.style.animationDelay = `${Math.min(i * 45, 450)}ms`;
+    const card = document.createElement("div");
+    card.className = "wish";
+    card.style.animationDelay = `${Math.min(i * 45, 450)}ms`;
     const stars = formatStars(item.rating);
     if (stars) { const r = document.createElement("div"); r.className = "wish-rating"; r.textContent = stars; card.appendChild(r); }
-    const author = document.createElement("strong"); author.textContent = "❤️ " + (item.name || "Anônimo");
-    const msg = document.createElement("p"); msg.textContent = item.mensage || "";
-    const dt = document.createElement("small"); dt.textContent = item.created_at ? new Date(item.created_at).toLocaleString("pt-BR") : "";
-    card.append(author, msg, dt); list.appendChild(card);
+    const author = document.createElement("strong");
+    author.textContent = "❤️ " + (item.name || "Anônimo");
+    const msg = document.createElement("p");
+    msg.textContent = item.mensage || "";
+    const dt = document.createElement("small");
+    dt.textContent = item.created_at ? new Date(item.created_at).toLocaleString("pt-BR") : "";
+    card.append(author, msg, dt);
+    list.appendChild(card);
   });
 }
 
 async function loadHistory(year) {
   historyLoadedYear = year;
   const { startUtc, endUtc } = getYearRangeUtc(year);
-  const all = []; let offset = 0;
+  const all = [];
+  let offset = 0;
   while (true) {
-    const { data, error } = await db.from("wishes").select("id,created_at,name,mensage,rating").gte("created_at", startUtc).lt("created_at", endUtc).order("created_at", { ascending: true }).range(offset, offset + 999);
-    if (error) break;
+    const { data, error } = await db
+      .from(TABLE)
+      .select("id,created_at,name,mensage,rating")
+      .gte("created_at", startUtc)
+      .lt("created_at", endUtc)
+      .order("created_at", { ascending: true })
+      .range(offset, offset + 999);
+    if (error) {
+      console.error("Erro ao carregar histórico:", error);
+      break;
+    }
     if (data?.length) all.push(...data);
     if (!data || data.length < 1000) break;
     offset += 1000;
   }
-  historyItems = all; historyIndex = 0; renderHistory("next");
+  historyItems = all;
+  historyIndex = 0;
+  renderHistory("next");
   clearInterval(historyTimer);
-  if (historyItems.length > 1) historyTimer = setInterval(() => { if (historyIndex < historyItems.length - 1) { historyIndex++; renderHistory("next"); } }, 7000);
+  if (historyItems.length > 1) {
+    historyTimer = setInterval(() => {
+      if (historyIndex < historyItems.length - 1) {
+        historyIndex++;
+        renderHistory("next");
+      }
+    }, 7000);
+  }
 }
 
 function renderHistory(dir) {
   const stage = document.getElementById("historyStage");
-  stage.classList.remove("slide-next", "slide-prev"); void stage.offsetWidth;
+  stage.classList.remove("slide-next", "slide-prev");
+  void stage.offsetWidth;
   stage.classList.add(dir === "prev" ? "slide-prev" : "slide-next");
-  const total = historyItems.length, counter = document.getElementById("historyCounter");
+
+  const total = historyItems.length;
+  const counter = document.getElementById("historyCounter");
   if (!total) {
     counter.textContent = "Sem mensagens registradas nesse ano.";
     document.getElementById("historyRating").textContent = "";
     document.getElementById("historyName").textContent = "❤️";
     document.getElementById("historyMessage").textContent = "Que o próximo ciclo traga novas histórias.";
-    document.getElementById("historyDate").textContent = ""; return;
+    document.getElementById("historyDate").textContent = "";
+    syncHistoryButtons();
+    return;
   }
   const item = historyItems[historyIndex];
   counter.textContent = `Lembrança ${historyIndex + 1} de ${total}`;
@@ -246,15 +315,35 @@ function renderHistory(dir) {
   document.getElementById("historyName").textContent = "❤️ " + (item.name || "Anônimo");
   document.getElementById("historyMessage").textContent = item.mensage || "";
   document.getElementById("historyDate").textContent = item.created_at ? new Date(item.created_at).toLocaleString("pt-BR") : "";
+  syncHistoryButtons();
 }
 
-document.getElementById("historyPrev").addEventListener("click", () => { clearInterval(historyTimer); historyIndex = Math.max(0, historyIndex - 1); renderHistory("prev"); });
-document.getElementById("historyNext").addEventListener("click", () => { clearInterval(historyTimer); historyIndex = Math.min(historyItems.length - 1, historyIndex + 1); renderHistory("next"); });
-document.getElementById("historyReplay").addEventListener("click", () => { historyLoadedYear = null; loadHistory(getCycleState(new Date()).historyYear); });
+document.getElementById("historyPrev").addEventListener("click", () => {
+  if (!historyItems.length) return;
+  clearInterval(historyTimer);
+  historyIndex = Math.max(0, historyIndex - 1);
+  renderHistory("prev");
+});
+document.getElementById("historyNext").addEventListener("click", () => {
+  if (!historyItems.length) return;
+  clearInterval(historyTimer);
+  historyIndex = Math.min(historyItems.length - 1, historyIndex + 1);
+  renderHistory("next");
+});
+document.getElementById("historyReplay").addEventListener("click", () => {
+  historyLoadedYear = null;
+  loadHistory(getCycleState(new Date()).historyYear);
+});
 
 const canvas = document.getElementById("fireworks"), ctx = canvas.getContext("2d");
-const resizeCanvas = () => { const r = window.devicePixelRatio || 1; canvas.width = window.innerWidth * r; canvas.height = window.innerHeight * r; ctx.setTransform(r, 0, 0, r, 0, 0); };
-window.addEventListener("resize", resizeCanvas); resizeCanvas();
+const resizeCanvas = () => {
+  const r = window.devicePixelRatio || 1;
+  canvas.width = window.innerWidth * r;
+  canvas.height = window.innerHeight * r;
+  ctx.setTransform(r, 0, 0, r, 0, 0);
+};
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
 
 function launchFirework() {
   const x = Math.random() * window.innerWidth, y = Math.random() * window.innerHeight * .65;
@@ -270,16 +359,28 @@ function startFireworks(year, remainingMs) {
   fireworksInterval = setInterval(launchFirework, 1800);
   fireworksStopTimeout = setTimeout(stopFireworks, remainingMs);
 }
-function stopFireworks() { clearInterval(fireworksInterval); clearTimeout(fireworksStopTimeout); fireworksRunning = false; fireworksYear = null; particles = []; }
+function stopFireworks() {
+  clearInterval(fireworksInterval); clearTimeout(fireworksStopTimeout);
+  fireworksRunning = false; fireworksYear = null; particles = [];
+}
 
 (function anim() {
   ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
   particles = particles.filter(p => p.life > 0);
-  for (const p of particles) { p.x += p.vx; p.y += p.vy; p.vy += .025; p.life--; ctx.globalAlpha = Math.max(0, p.life / 90); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); ctx.fill(); }
-  ctx.globalAlpha = 1; requestAnimationFrame(anim);
+  for (const p of particles) {
+    p.x += p.vx; p.y += p.vy; p.vy += .025; p.life--;
+    ctx.globalAlpha = Math.max(0, p.life / 90);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(anim);
 })();
 
-tick(); loadWishes(); setInterval(tick, 1000); setInterval(loadWishes, 10000);
+tick();
+loadWishes();
+setInterval(tick, 1000);
+setInterval(loadWishes, 10000);
 </script>
 </body>
 </html>
