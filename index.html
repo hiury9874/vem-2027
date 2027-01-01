@@ -136,7 +136,7 @@ const getCycleState = (now = new Date()) => {
   const ny = newYearUtc(y).getTime();
   const fwEnd = ny + FIVE_MIN_MS;
   if (t >= ny && t < fwEnd) return { phase: "fireworks", eventYear: y, targetDate: new Date(fwEnd), targetYear: y + 1, historyYear: y - 1 };
-  if (t >= fwEnd) return { phase: "history", eventYear: y, targetDate: newYearUtc(y + 1), targetYear: y + 1, historyYear: y };
+  if (t >= fwEnd) return { phase: "history", eventYear: y, targetDate: newYearUtc(y + 1), targetYear: y + 1, historyYear: y - 1 };
   return { phase: "countdown", eventYear: y, targetDate: newYearUtc(y), targetYear: y, historyYear: y - 1 };
 };
 
@@ -214,10 +214,6 @@ document.getElementById("wishForm").addEventListener("submit", async e => {
     selectedRating = 0;
     document.querySelectorAll(".star-btn").forEach(b => b.classList.remove("active"));
     await loadWishes();
-    if (getCycleState(new Date()).phase === "history") {
-      historyLoadedYear = null;
-      await loadHistory(getCycleState(new Date()).historyYear);
-    }
   } catch (err) {
     console.error("Erro ao publicar:", err);
     status.textContent = err?.message ? `Erro: ${err.message}` : "Não foi possível publicar agora.";
